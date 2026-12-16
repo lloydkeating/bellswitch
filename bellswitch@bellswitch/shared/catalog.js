@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: 2026 Bellswitch contributors
+//
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+//
+// Loaded by both the shell (extension.js) and the settings window (prefs.js),
+// so it only uses plain JavaScript.
+
+export const HOME = 'home';
+export const WORK = 'work';
+export const FOCUS = 'focus';
+export const OFF = 'off';
+
+/** Menu order. `bundled` icons live in icons/, the rest come from the icon theme. */
+export const MODES = [
+    {key: HOME, label: 'Home', icon: 'user-home-symbolic', bundled: false},
+    {key: WORK, label: 'Work', icon: 'bellswitch-work-symbolic', bundled: true},
+    {key: FOCUS, label: 'Focus', icon: 'bellswitch-focus-symbolic', bundled: true},
+    {key: OFF, label: 'Off', icon: 'notifications-disabled-symbolic', bundled: false},
+];
+
+/** Modes with their own settings page; Off has nothing to configure. */
+export const TUNABLE_MODES = [HOME, WORK, FOCUS];
+
+export const URGENT = 'urgent';
+
+/**
+ * Friendly app groups built from freedesktop Categories=. An app joins the
+ * first group, in this order, that shares a category with its .desktop file.
+ */
+export const GROUPS = [
+    {key: 'email', label: 'Email', categories: ['Email'], hint: 'Mail apps, such as Evolution'},
+    {key: 'calendar', label: 'Calendar', categories: ['Calendar'], hint: 'Calendar and reminder apps'},
+    {key: 'chat', label: 'Chat', categories: ['Chat', 'InstantMessaging', 'IRCClient'], hint: 'Messaging apps, such as Mattermost or ZapZap'},
+    {key: 'todo', label: 'To-do and Projects', categories: ['ProjectManagement'], hint: 'Task and project apps'},
+    {key: 'calls', label: 'Calls', categories: ['Telephony', 'VideoConference'], hint: 'Phone and video call apps'},
+    {key: 'web', label: 'Web Browsers', categories: ['WebBrowser'], hint: 'Browsers, including Chrome web apps no text rule matched'},
+    {key: 'system', label: 'System', categories: ['System', 'Settings', 'PackageManager', 'HardwareSettings', 'Security'], hint: 'Updates, settings and system tools'},
+    {key: 'other', label: 'Other Apps', categories: [], hint: 'Every other app, and notifications without an app'},
+];
+
+export function modeInfo(key) {
+    return MODES.find(mode => mode.key === key) ?? MODES[1];
+}
+
+export function groupLabel(key) {
+    return GROUPS.find(group => group.key === key)?.label ?? key;
+}
+
+/** Which group a Categories= string ("Network;Email;") falls into. */
+export function groupOf(categories) {
+    const tags = new Set((categories ?? '').split(';').filter(Boolean));
+    for (const group of GROUPS) {
+        if (group.categories.some(tag => tags.has(tag)))
+            return group.key;
+    }
+    return 'other';
+}
+
+/**
+ * The key GNOME uses for an app in org.gnome.desktop.notifications
+ * application-children: lower case, anything but a-z, 0-9 and "-" becomes
+ * "-", and runs of "-" collapse.
+ *
+ * @param {string} desktopId e.g. "org.gnome.Evolution" (no ".desktop")
+ */
+export function appKeyFor(desktopId) {
+    let key = '';
+    for (const ch of desktopId.toLowerCase())
+        key += /[a-z0-9-]/.test(ch) ? ch : '-';
+    return key.replace(/-{2,}/g, '-');
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026 Bellswitch contributors -->
+<schemalist gettext-domain="bellswitch">
+  <enum id="org.gnome.shell.extensions.bellswitch.Mode">
+    <value nick="home" value="0"/>
+    <value nick="work" value="1"/>
+    <value nick="focus" value="2"/>
+    <value nick="off" value="3"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.bellswitch.MutedHandling">
+    <value nick="keep" value="0"/>
+    <value nick="dismiss" value="1"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.bellswitch" path="/org/gnome/shell/extensions/bellswitch/">
+    <key name="active-mode" enum="org.gnome.shell.extensions.bellswitch.Mode">
+      <default>'work'</default>
+      <summary>Mode in use</summary>
+      <description>"off" means Do Not Disturb; Bellswitch keeps org.gnome.desktop.notifications show-banners false while it is active.</description>
+    </key>
+    <key name="mode-before-focus" enum="org.gnome.shell.extensions.bellswitch.Mode">
+      <default>'work'</default>
+      <summary>Mode to go back to when leaving Focus with the tile</summary>
+    </key>
+    <key name="mode-before-off" enum="org.gnome.shell.extensions.bellswitch.Mode">
+      <default>'work'</default>
+      <summary>Mode to go back to when Do Not Disturb is turned off elsewhere</summary>
+    </key>
+    <key name="allowed-groups" type="a{sas}">
+      <default>{'home': ['urgent', 'calls', 'web', 'system', 'other'], 'work': ['urgent', 'email', 'calendar', 'chat', 'todo', 'calls'], 'focus': ['urgent', 'calls'], 'off': []}</default>
+      <summary>App groups that may show banners, per mode</summary>
+      <description>Group ids: email, calendar, chat, todo, calls, web, system, other, and urgent (critical notifications from any app).</description>
+    </key>
+    <key name="app-overrides" type="a{sa{ss}}">
+      <default>{'home': {'com-rtosta-zapzap': 'allow'}, 'work': {'com-rtosta-zapzap': 'block'}}</default>
+      <summary>Per-app overrides, per mode</summary>
+      <description>Mode, then app key (as listed in org.gnome.desktop.notifications application-children), then "allow" or "block". Overrides beat text rules and groups.</description>
+    </key>
+    <key name="text-rules" type="a{saa{ss}}">
+      <default>{'home': [{'app': 'google-chrome', 'title': '', 'body': 'mattermost', 'regex': 'false', 'action': 'block'}, {'app': 'google-chrome', 'title': '', 'body': 'whatsapp', 'regex': 'false', 'action': 'allow'}], 'work': [{'app': 'google-chrome', 'title': '', 'body': 'mattermost', 'regex': 'false', 'action': 'allow'}, {'app': 'google-chrome', 'title': '', 'body': 'whatsapp', 'regex': 'false', 'action': 'block'}], 'focus': [{'app': '', 'title': 'alerts', 'body': '', 'regex': 'false', 'action': 'allow'}]}</default>
+      <summary>Text rules, per mode, checked in order</summary>
+      <description>Fields: app (app key, empty for any app), title and body (text to look for, ignoring case; every filled-in field must match), regex ("true" to read title/body as regular expressions), action ("allow" or "block").</description>
+    </key>
+    <key name="muted-handling" enum="org.gnome.shell.extensions.bellswitch.MutedHandling">
+      <default>'keep'</default>
+      <summary>What to do with notifications a mode holds back</summary>
+      <description>"keep" files them silently in the notification list; "dismiss" closes them. Off always keeps them.</description>
+    </key>
+    <key name="schedule-enabled" type="b">
+      <default>false</default>
+      <summary>Weekly schedule switch (reserved, not used yet)</summary>
+    </key>
+    <key name="schedule" type="aa{ss}">
+      <default>[]</default>
+      <summary>Weekly schedule (reserved, not used yet)</summary>
+      <description>Planned shape: {'days': 'mon,tue,wed,thu,fri', 'time': '08:00', 'mode': 'work'}.</description>
+    </key>
+  </schema>
+</schemalist>
