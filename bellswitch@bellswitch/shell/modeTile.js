@@ -14,7 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {QuickMenuToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
-import {MODES, OFF, modeInfo} from '../shared/catalog.js';
+import {DND, MODES, modeInfo} from '../shared/catalog.js';
 
 function iconFor(extension, mode) {
     return mode.bundled
@@ -64,7 +64,7 @@ class ModeTile extends QuickMenuToggle {
             item.setOrnament(key === current.key ? PopupMenu.Ornament.CHECK : PopupMenu.Ornament.NONE);
         this.subtitle = current.label;
         this.gicon = iconFor(this._extension, current);
-        this.checked = current.key !== OFF;
+        this.checked = current.key !== DND;
     }
 
     destroy() {

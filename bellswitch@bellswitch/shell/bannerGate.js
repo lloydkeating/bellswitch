@@ -10,7 +10,7 @@ import Shell from 'gi://Shell';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {OFF, appKeyFor, groupOf} from '../shared/catalog.js';
+import {DND, appKeyFor, groupOf} from '../shared/catalog.js';
 import {judge} from '../shared/policy.js';
 
 /**
@@ -59,7 +59,7 @@ export class BannerGate {
             notification.acknowledged = true;
         addNotification.call(source, notification);
 
-        if (!allow && mode !== OFF && this._state.policy.dismissMuted)
+        if (!allow && mode !== DND && this._state.policy.dismissMuted)
             this._dismissSoon(source, notification);
     }
 

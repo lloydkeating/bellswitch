@@ -7,6 +7,7 @@
     <value nick="work" value="1"/>
     <value nick="focus" value="2"/>
     <value nick="off" value="3"/>
+    <value nick="all" value="4"/>
   </enum>
   <enum id="org.gnome.shell.extensions.bellswitch.MutedHandling">
     <value nick="keep" value="0"/>
@@ -17,7 +18,7 @@
     <key name="active-mode" enum="org.gnome.shell.extensions.bellswitch.Mode">
       <default>'work'</default>
       <summary>Mode in use</summary>
-      <description>"off" means Do Not Disturb; Bellswitch keeps org.gnome.desktop.notifications show-banners false while it is active.</description>
+      <description>"all" lets everything through. "off" is Do Not Disturb; Bellswitch keeps org.gnome.desktop.notifications show-banners false while it is active.</description>
     </key>
     <key name="mode-before-focus" enum="org.gnome.shell.extensions.bellswitch.Mode">
       <default>'work'</default>
@@ -45,7 +46,7 @@
     <key name="muted-handling" enum="org.gnome.shell.extensions.bellswitch.MutedHandling">
       <default>'keep'</default>
       <summary>What to do with notifications a mode holds back</summary>
-      <description>"keep" files them silently in the notification list; "dismiss" closes them. Off always keeps them.</description>
+      <description>"keep" files them silently in the notification list; "dismiss" closes them. Do Not Disturb always keeps them.</description>
     </key>
     <key name="schedule-enabled" type="b">
       <default>false</default>

@@ -5,7 +5,7 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
-import {GROUPS, OFF, URGENT} from './catalog.js';
+import {ALL, DND, GROUPS, URGENT, extraApps} from './catalog.js';
 
 /** Snapshot of the per-mode settings the filter needs. */
 export function readPolicy(settings) {
@@ -54,7 +54,8 @@ export function ruleMatches(rule, item) {
 /**
  * Should `item` get a banner in `mode`?
  * Precedence: app override, then the first matching text rule, then the
- * app's group (or "urgent" for critical notifications).
+ * mode's extra apps, then the app's group (or "urgent" for critical
+ * notifications). None of it applies in All notifications or Do Not Disturb.
  *
  * @param {object} policy from readPolicy()
  * @param {string} mode
@@ -62,8 +63,10 @@ export function ruleMatches(rule, item) {
  * @returns {{allow: boolean, why: string}}
  */
 export function judge(policy, mode, item) {
-    if (mode === OFF)
-        return {allow: false, why: 'off'};
+    if (mode === ALL)
+        return {allow: true, why: 'all'};
+    if (mode === DND)
+        return {allow: false, why: 'do not disturb'};
 
     const override = (policy.overrides[mode] ?? {})[item.app];
     if (override === 'allow' || override === 'block')
@@ -73,6 +76,9 @@ export function judge(policy, mode, item) {
     if (rule)
         return {allow: rule.action !== 'block', why: 'text rule'};
 
+    if (extraApps(mode).some(app => app.key === item.app))
+        return {allow: true, why: 'extra app'};
+
     const allowed = policy.groups[mode] ?? [];
     if (item.critical && allowed.includes(URGENT))
         return {allow: true, why: 'urgent'};
@@ -81,8 +87,10 @@ export function judge(policy, mode, item) {
 
 /** One-line description of what a mode lets through, for the settings list. */
 export function summarize(mode, groupsByMode) {
-    if (mode === OFF)
-        return 'Nothing gets through (Do Not Disturb)';
+    if (mode === ALL)
+        return 'Everything gets through, with no filtering';
+    if (mode === DND)
+        return 'Nothing gets through';
 
     const allowed = new Set(groupsByMode[mode] ?? []);
     const shown = GROUPS.filter(g => allowed.has(g.key)).map(g => g.label);
@@ -94,5 +102,6 @@ export function summarize(mode, groupsByMode) {
         return `Everything except ${left.join(', ')}`;
     if (allowed.has(URGENT))
         shown.unshift('Urgent');
+    shown.push(...extraApps(mode).map(app => app.label));
     return shown.length ? shown.join(', ') : 'Only overrides and text rules';
 }

@@ -8,23 +8,39 @@
 // Loaded by both the shell (extension.js) and the settings window (prefs.js),
 // so it only uses plain JavaScript.
 
+export const ALL = 'all';
 export const HOME = 'home';
 export const WORK = 'work';
 export const FOCUS = 'focus';
-export const OFF = 'off';
+/** Do Not Disturb. Still stored as 'off', its old name, so saved settings keep working. */
+export const DND = 'off';
 
 /** Menu order. `bundled` icons live in icons/, the rest come from the icon theme. */
 export const MODES = [
+    {key: ALL, label: 'All notifications', icon: 'preferences-system-notifications-symbolic', bundled: false},
     {key: HOME, label: 'Home', icon: 'user-home-symbolic', bundled: false},
     {key: WORK, label: 'Work', icon: 'bellswitch-work-symbolic', bundled: true},
     {key: FOCUS, label: 'Focus', icon: 'bellswitch-focus-symbolic', bundled: true},
-    {key: OFF, label: 'Off', icon: 'notifications-disabled-symbolic', bundled: false},
+    {key: DND, label: 'Do Not Disturb', icon: 'notifications-disabled-symbolic', bundled: false},
 ];
 
-/** Modes with their own settings page; Off has nothing to configure. */
+/** Modes with their own settings page; the other two have nothing to configure. */
 export const TUNABLE_MODES = [HOME, WORK, FOCUS];
 
 export const URGENT = 'urgent';
+
+/**
+ * Apps a mode lets through although their group may be held back, by app key.
+ * App overrides and text rules still come first.
+ */
+const EXTRA_APPS = {
+    // Alarms and timers. Clocks sends them as high priority, not urgent.
+    [WORK]: [{key: 'org-gnome-clocks', label: 'Clocks'}],
+};
+
+export function extraApps(mode) {
+    return EXTRA_APPS[mode] ?? [];
+}
 
 /**
  * Friendly app groups built from freedesktop Categories=. An app joins the
@@ -54,7 +70,7 @@ const GROUP_BY_ID = new Map([
 ]);
 
 export function modeInfo(key) {
-    return MODES.find(mode => mode.key === key) ?? MODES[1];
+    return MODES.find(mode => mode.key === key) ?? MODES.find(mode => mode.key === WORK);
 }
 
 export function groupLabel(key) {

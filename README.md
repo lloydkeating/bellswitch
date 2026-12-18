@@ -9,19 +9,21 @@ Focus on (and back to the mode you were in).
 
 ## Modes
 
-| Mode  | Shows banners for (defaults) |
-|-------|------------------------------|
-| Home  | Everything except email, calendar, chat and to-do apps |
-| Work  | Email, calendar, chat, to-do and call apps, plus urgent notifications |
+| Mode | Shows banners for (defaults) |
+|------|------------------------------|
+| All notifications | Everything, with no filtering: as if Bellswitch were not there |
+| Home | Everything except email, calendar, chat and to-do apps |
+| Work | Email, calendar, chat, to-do and call apps, GNOME Clocks alarms and timers, plus urgent notifications |
 | Focus | Urgent notifications (critical ones, calls) and ones with "alerts" in the title, such as a Mattermost #alerts channel |
-| Off   | Nothing: this is Do Not Disturb, and stays in sync with it |
+| Do Not Disturb | Nothing: this is GNOME's own Do Not Disturb, and stays in sync with it |
 
 A notification a mode holds back gets no banner and no sound. It waits quietly in the
 notification list, or is dismissed if you prefer that.
 
 ## How Bellswitch decides
 
-For the active mode, the first of these that has an answer wins:
+All notifications and Do Not Disturb have nothing to decide. In Home, Work and Focus, the first of
+these that has an answer wins:
 
 1. **App override**: *always allow* or *always block* one app.
 2. **Text rules**: words (or a regular expression) in the title or body, optionally for one app.
@@ -31,7 +33,8 @@ For the active mode, the first of these that has an answer wins:
    Chat, To-do and Projects, Calls, Web Browsers, System and Other Apps, plus *Urgent* for
    critical notifications from any app. A few mail and calendar senders whose .desktop file does
    not say what they are, such as the background process behind GNOME Calendar's reminders, are
-   recognised by app ID instead.
+   recognised by app ID instead. Work also lets GNOME Clocks through, so alarms and timers are not
+   missed; an app override can still block it.
 
 ## Settings
 

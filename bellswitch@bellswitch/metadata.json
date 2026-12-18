@@ -1,7 +1,7 @@
 {
   "uuid": "bellswitch@bellswitch",
   "name": "Bellswitch",
-  "description": "Switch between Home, Work, Focus and Off notification modes from Quick Settings.\n\nBellswitch puts a Notifications tile where Do Not Disturb used to be. Each mode decides which notifications may show a banner, by app category, by per-app overrides and by text rules (handy for Chrome web apps). Off is Do Not Disturb.",
+  "description": "Switch between All notifications, Home, Work, Focus and Do Not Disturb modes from Quick Settings.\n\nBellswitch puts a Notifications tile where Do Not Disturb used to be. Home, Work and Focus each decide which notifications may show a banner, by app category, by per-app overrides and by text rules (handy for Chrome web apps). All notifications lets everything through.",
   "url": "https://github.com/lloydkeating/bellswitch",
   "settings-schema": "org.gnome.shell.extensions.bellswitch",
   "shell-version": ["46", "47", "48", "49", "50", "51"]

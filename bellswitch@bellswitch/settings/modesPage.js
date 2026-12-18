@@ -56,7 +56,7 @@ class ModesPage extends Adw.PreferencesPage {
         const choice = new Adw.ComboRow({
             use_markup: false,
             title: 'When a mode does not let one through',
-            subtitle: 'Off always keeps them in the list, like Do Not Disturb',
+            subtitle: 'Do Not Disturb always keeps them in the list',
             model: Gtk.StringList.new(MUTED_CHOICES.map(([, label]) => label)),
         });
         choice.selected = Math.max(0, MUTED_CHOICES.findIndex(([nick]) => nick === settings.get_string('muted-handling')));

@@ -8,14 +8,14 @@
 import Gio from 'gi://Gio';
 import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 
-import {FOCUS, OFF, WORK, modeInfo} from '../shared/catalog.js';
+import {DND, FOCUS, WORK, modeInfo} from '../shared/catalog.js';
 import {readPolicy} from '../shared/policy.js';
 
 const POLICY_KEYS = new Set(['allowed-groups', 'app-overrides', 'text-rules', 'muted-handling']);
 
 /**
- * The active mode, and the link between Off and GNOME's own Do Not Disturb
- * flag (org.gnome.desktop.notifications show-banners), kept in step both ways.
+ * The active mode, and the link between Do Not Disturb and GNOME's own
+ * flag for it (org.gnome.desktop.notifications show-banners), kept in step both ways.
  *
  * Signals: 'changed' (mode key) when the mode changes, 'policy-changed'.
  */
@@ -35,8 +35,8 @@ export class ModeState extends EventEmitter {
         this._desktop.connectObject('changed::show-banners', () => this._onDndFlag(), this);
 
         // A Do Not Disturb switched on while Bellswitch was not running wins.
-        if (this.mode !== OFF && !this._bannersOn())
-            this.select(OFF);
+        if (this.mode !== DND && !this._bannersOn())
+            this.select(DND);
         else
             this._onModeSet();
     }
@@ -79,10 +79,10 @@ export class ModeState extends EventEmitter {
         const mode = this.mode;
         if (mode !== FOCUS)
             this._remember('mode-before-focus', mode);
-        if (mode !== OFF)
+        if (mode !== DND)
             this._remember('mode-before-off', mode);
 
-        const wantBanners = mode !== OFF;
+        const wantBanners = mode !== DND;
         if (this._bannersOn() !== wantBanners)
             this._desktop.set_boolean('show-banners', wantBanners);
 
@@ -97,9 +97,9 @@ export class ModeState extends EventEmitter {
     // Do Not Disturb flipped from somewhere else (another UI, gsettings, ...).
     _onDndFlag() {
         const bannersOn = this._bannersOn();
-        if (!bannersOn && this.mode !== OFF)
-            this.select(OFF);
-        else if (bannersOn && this.mode === OFF)
+        if (!bannersOn && this.mode !== DND)
+            this.select(DND);
+        else if (bannersOn && this.mode === DND)
             this.select(this._settings.get_string('mode-before-off'));
     }
 }
