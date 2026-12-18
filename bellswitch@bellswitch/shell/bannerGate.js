@@ -5,6 +5,7 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
@@ -12,6 +13,42 @@ import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension
 
 import {DND, appKeyFor, groupOf} from '../shared/catalog.js';
 import {judge} from '../shared/policy.js';
+
+/** Icons GNOME Shell gives its own hardware and network alerts. */
+const SHELL_ALERT_ICONS = [
+    'dialog-password-symbolic', // Wi-Fi, VPN or mobile broadband password needed
+    'network-error-symbolic', // connection failed
+    'media-removable-symbolic', // drive busy, or safe to remove
+    'thunderbolt-symbolic',
+];
+
+/** Icon of the shell's "System" source: the first before 46.8 and 47.3, the second since. */
+const SYSTEM_SOURCE_ICONS = ['emblem-system-symbolic', 'cog-wheel-symbolic'];
+
+/**
+ * Is this app-less notification one of GNOME Shell's own hardware or network
+ * alerts?
+ *
+ * They all come from the shell's "System" source, unlike screenshots, which
+ * have their own. That source also carries other messages, such as "pinned to
+ * dash" and whatever extensions send with Main.notify(). Those are transient
+ * and have no icon; an alert either has one of the icons above or, for "drive
+ * connected" and "sign in to network", has no icon but is not transient.
+ * The same in GNOME 46-51, and in every language.
+ */
+function isShellAlert(source, notification) {
+    // Check the icon first: getSystemSource() creates the source if there is
+    // none, which would leave an empty group in the notification list.
+    if (!SYSTEM_SOURCE_ICONS.includes(iconNameOf(source.icon)) || source !== MessageTray.getSystemSource())
+        return false;
+    return notification.gicon
+        ? SHELL_ALERT_ICONS.includes(iconNameOf(notification.gicon))
+        : !notification.isTransient;
+}
+
+function iconNameOf(icon) {
+    return icon instanceof Gio.ThemedIcon ? icon.get_names()[0] : null;
+}
 
 /**
  * Decides, per notification, whether it may show a banner in the active mode.
@@ -86,6 +123,7 @@ export class BannerGate {
             app: desktopId ? appKeyFor(desktopId) : '',
             group: desktopId ? this._groupFor(desktopId) : 'other',
             critical: notification.urgency === MessageTray.Urgency.CRITICAL,
+            shellAlert: !desktopId && isShellAlert(source, notification),
             title: notification.title ?? '',
             body: notification.body ?? '',
         };

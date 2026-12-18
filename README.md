@@ -13,7 +13,7 @@ Focus on (and back to the mode you were in).
 |------|------------------------------|
 | All notifications | Everything, with no filtering: as if Bellswitch were not there |
 | Home | Everything except email, calendar, chat and to-do apps |
-| Work | Email, calendar, chat, to-do and call apps, GNOME Clocks alarms and timers, plus urgent notifications |
+| Work | Email, calendar, chat, to-do and call apps, GNOME Clocks alarms and timers, system alerts (see below), plus urgent notifications |
 | Focus | Urgent notifications (critical ones, calls) and ones with "alerts" in the title, such as a Mattermost #alerts channel |
 | Do Not Disturb | Nothing: this is GNOME's own Do Not Disturb, and stays in sync with it |
 
@@ -33,8 +33,16 @@ these that has an answer wins:
    Chat, To-do and Projects, Calls, Web Browsers, System and Other Apps, plus *Urgent* for
    critical notifications from any app. A few mail and calendar senders whose .desktop file does
    not say what they are, such as the background process behind GNOME Calendar's reminders, are
-   recognised by app ID instead. Work also lets GNOME Clocks through, so alarms and timers are not
-   missed; an app override can still block it.
+   recognised by app ID instead.
+
+Whatever its categories, Work also lets these through unless an app override or text rule blocks them:
+
+- **Clocks**: GNOME Clocks alarms and timers.
+- **System alerts**: low battery and running on UPS, Online Accounts sign-in failures (GNOME 50 and
+  later; older versions do not say who sent them), printer problems and finished jobs, Wellbeing
+  break reminders and screen time limits, and GNOME Shell's own notices about networks (password
+  needed, sign-in, connection failed), drives and Thunderbolt. The GNOME Shell ones have no app, so
+  only a text rule can block them.
 
 ## Settings
 

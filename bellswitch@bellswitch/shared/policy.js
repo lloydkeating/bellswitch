@@ -5,7 +5,7 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
-import {ALL, DND, GROUPS, URGENT, extraApps} from './catalog.js';
+import {ALL, DND, GROUPS, URGENT, extras, isExtra} from './catalog.js';
 
 /** Snapshot of the per-mode settings the filter needs. */
 export function readPolicy(settings) {
@@ -54,12 +54,12 @@ export function ruleMatches(rule, item) {
 /**
  * Should `item` get a banner in `mode`?
  * Precedence: app override, then the first matching text rule, then the
- * mode's extra apps, then the app's group (or "urgent" for critical
+ * mode's extra senders, then the app's group (or "urgent" for critical
  * notifications). None of it applies in All notifications or Do Not Disturb.
  *
  * @param {object} policy from readPolicy()
  * @param {string} mode
- * @param {{app: string, group: string, critical: boolean, title: string, body: string}} item
+ * @param {{app: string, group: string, critical: boolean, shellAlert: boolean, title: string, body: string}} item
  * @returns {{allow: boolean, why: string}}
  */
 export function judge(policy, mode, item) {
@@ -76,8 +76,8 @@ export function judge(policy, mode, item) {
     if (rule)
         return {allow: rule.action !== 'block', why: 'text rule'};
 
-    if (extraApps(mode).some(app => app.key === item.app))
-        return {allow: true, why: 'extra app'};
+    if (isExtra(mode, item))
+        return {allow: true, why: 'extra'};
 
     const allowed = policy.groups[mode] ?? [];
     if (item.critical && allowed.includes(URGENT))
@@ -98,10 +98,12 @@ export function summarize(mode, groupsByMode) {
 
     if (left.length === 0)
         return 'Everything';
-    if (allowed.has('other'))
-        return `Everything except ${left.join(', ')}`;
+    if (allowed.has('other')) {
+        const still = extras(mode).filter(e => !allowed.has(e.group)).map(e => e.label);
+        return `Everything except ${left.join(', ')}${still.length ? `, but including ${still.join(', ')}` : ''}`;
+    }
     if (allowed.has(URGENT))
         shown.unshift('Urgent');
-    shown.push(...extraApps(mode).map(app => app.label));
+    shown.push(...extras(mode).map(e => e.label));
     return shown.length ? shown.join(', ') : 'Only overrides and text rules';
 }

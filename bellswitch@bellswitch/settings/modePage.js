@@ -10,7 +10,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
-import {GROUPS, URGENT, extraApps, groupLabel} from '../shared/catalog.js';
+import {GROUPS, URGENT, groupLabel, isExtra} from '../shared/catalog.js';
 
 const OVERRIDE_CHOICES = [
     ['', 'Use category'],
@@ -94,7 +94,7 @@ class ModePage extends Adw.PreferencesPage {
             const row = new Adw.ComboRow({
                 use_markup: false,
                 title: app.name,
-                subtitle: extraApps(this._mode.key).some(extra => extra.key === app.key)
+                subtitle: isExtra(this._mode.key, {app: app.key})
                     ? `${groupLabel(app.group)}, but shown in ${this._mode.label} unless blocked here`
                     : groupLabel(app.group),
                 model: Gtk.StringList.new(OVERRIDE_CHOICES.map(([, label]) => label)),

@@ -30,16 +30,39 @@ export const TUNABLE_MODES = [HOME, WORK, FOCUS];
 export const URGENT = 'urgent';
 
 /**
- * Apps a mode lets through although their group may be held back, by app key.
+ * Senders a mode lets through although their group may be held back.
  * App overrides and text rules still come first.
+ *
+ * `apps` are app keys. `shellAlerts` adds GNOME Shell's own alerts, which come
+ * without an app (see isShellAlert() in shell/bannerGate.js). `group` is the
+ * group that has to be ticked for the whole entry to show anyway.
  */
-const EXTRA_APPS = {
-    // Alarms and timers. Clocks sends them as high priority, not urgent.
-    [WORK]: [{key: 'org-gnome-clocks', label: 'Clocks'}],
+const EXTRAS = {
+    [WORK]: [
+        // Alarms and timers. Clocks sends them as high priority, not urgent.
+        {label: 'Clocks', group: 'other', apps: ['org-gnome-clocks']},
+        {
+            label: 'System alerts',
+            group: 'system',
+            apps: [
+                'gnome-power-panel', // low battery, running on UPS
+                'gnome-printers-panel', // printer problems, job finished
+                'gnome-wellbeing-panel', // break reminders, screen time limit
+                'org-gnome-goa-daemon', // Online Accounts: failed to sign in (no app id before GNOME 50)
+            ],
+            shellAlerts: true,
+        },
+    ],
 };
 
-export function extraApps(mode) {
-    return EXTRA_APPS[mode] ?? [];
+export function extras(mode) {
+    return EXTRAS[mode] ?? [];
+}
+
+/** Is this one of the mode's extras? `item` needs `app`, and `shellAlert` if it is one. */
+export function isExtra(mode, item) {
+    return extras(mode).some(extra =>
+        extra.apps.includes(item.app) || (extra.shellAlerts && item.shellAlert));
 }
 
 /**
