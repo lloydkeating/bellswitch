@@ -29,7 +29,9 @@ For the active mode, the first of these that has an answer wins:
    tell them apart by the site address Chrome puts at the start of the body.
 3. **Category**: the app's `Categories=` from its .desktop file, grouped into Email, Calendar,
    Chat, To-do and Projects, Calls, Web Browsers, System and Other Apps, plus *Urgent* for
-   critical notifications from any app.
+   critical notifications from any app. A few mail and calendar senders whose .desktop file does
+   not say what they are, such as the background process behind GNOME Calendar's reminders, are
+   recognised by app ID instead.
 
 ## Settings
 

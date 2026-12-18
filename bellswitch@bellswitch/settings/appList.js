@@ -29,13 +29,14 @@ export function notifyingApps() {
     const found = [];
     for (const key of keys) {
         const perApp = new Gio.Settings({schema_id: APP_SCHEMA, path: APP_PATH(key)});
-        const info = DesktopAppInfo.new(perApp.get_string('application-id') || `${key}.desktop`);
+        const desktopFile = perApp.get_string('application-id') || `${key}.desktop`;
+        const info = DesktopAppInfo.new(desktopFile);
         if (info) {
             found.push({
                 key,
                 name: info.get_display_name() || info.get_name(),
                 icon: info.get_icon(),
-                group: groupOf(info.get_categories()),
+                group: groupOf(desktopFile.replace(/\.desktop$/, ''), info.get_categories()),
             });
         }
     }

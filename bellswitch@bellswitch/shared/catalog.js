@@ -41,6 +41,18 @@ export const GROUPS = [
     {key: 'other', label: 'Other Apps', categories: [], hint: 'Every other app, and notifications without an app'},
 ];
 
+/**
+ * Mail and calendar senders whose .desktop file does not say what they are,
+ * by desktop id (no ".desktop"). They join this group, whatever Categories= says.
+ */
+const GROUP_BY_ID = new Map([
+    // Evolution Data Server's background process: sends the reminders for
+    // GNOME Calendar and Evolution. Hidden, with an empty Categories=.
+    ['org.gnome.Evolution-alarm-notify', 'calendar'],
+    // Mail, calendar and contacts in one app, but filed under Graphics.
+    ['io.github.billsecond.mailcraft', 'email'],
+]);
+
 export function modeInfo(key) {
     return MODES.find(mode => mode.key === key) ?? MODES[1];
 }
@@ -49,8 +61,17 @@ export function groupLabel(key) {
     return GROUPS.find(group => group.key === key)?.label ?? key;
 }
 
-/** Which group a Categories= string ("Network;Email;") falls into. */
-export function groupOf(categories) {
+/**
+ * Which group an app falls into.
+ *
+ * @param {string} desktopId e.g. "org.gnome.Evolution" (no ".desktop")
+ * @param {string|null|undefined} categories its Categories=, e.g. "Network;Email;"
+ */
+export function groupOf(desktopId, categories) {
+    const known = GROUP_BY_ID.get(desktopId);
+    if (known)
+        return known;
+
     const tags = new Set((categories ?? '').split(';').filter(Boolean));
     for (const group of GROUPS) {
         if (group.categories.some(tag => tags.has(tag)))

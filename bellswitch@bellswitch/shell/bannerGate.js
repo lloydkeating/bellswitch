@@ -95,7 +95,7 @@ export class BannerGate {
         let group = this._groups.get(desktopId);
         if (group === undefined) {
             const info = this._apps.lookup_app(`${desktopId}.desktop`)?.get_app_info();
-            group = groupOf(info?.get_categories());
+            group = groupOf(desktopId, info?.get_categories());
             this._groups.set(desktopId, group);
         }
         return group;
